@@ -59,13 +59,13 @@
     "eslint-plugin-perfectionist": "^5.0.0",
     "husky": "^9.1.0",
     "lint-staged": "^16.4.0",
-    "markdownlint-cli2": "^0.23.0",
+    "markdownlint-cli2": "^0.25.0",
     "prettier": "^3.9.0",
     "rimraf": "^6.1.0",
     "rollup": "^4.64.0",
     "rollup-plugin-esbuild": "^6.2.0",
     "rollup-plugin-preserve-shebangs": "^0.2.0",
-    "typescript": "^6.0.0",
+    "typescript": "~6.0.0",
     "typescript-eslint": "^8.0.0"
   }
 }
