@@ -261,7 +261,7 @@ export abstract class BaseGenerator {
         newList,
       );
       this.logger.updateLog('New wiki page created', this.logGroupId);
-      return newWikiPage;
+      return newWikiPage.endsWith('\n') ? newWikiPage : `${newWikiPage}\n`;
     } catch (e) {
       throw new Error('Failed creating new wiki page', { cause: e });
     }
@@ -360,8 +360,9 @@ export abstract class BaseGenerator {
             )}`,
             this.logGroupId,
           );
-          const str = fs.readFileSync(filePath).toString();
-          return res(str);
+          let content = fs.readFileSync(filePath).toString();
+          content = content.endsWith('\n') ? content : `${content}\n`;
+          return res(content);
         } catch (e: unknown) {
           return rej(e instanceof Error ? e : new Error(String(e)));
         }
