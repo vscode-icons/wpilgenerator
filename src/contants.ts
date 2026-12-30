@@ -1,0 +1,13 @@
+export const darkTheme = 'dark';
+export const lightTheme = 'light';
+export const darkBackground = 'black';
+export const lightBackground = 'white';
+export const defaultPrefix = 'default_';
+export const filePrefix = 'file_type_';
+export const fileLightPrefix = 'file_type_light_';
+export const folderPrefix = 'folder_type_';
+export const folderLightPrefix = 'folder_type_light_';
+export const openedSuffix = '_opened';
+export const lightThemePrefix = 'light_';
+export const previewDirectoryName = 'preview';
+export const defaultAccount = 'vscode-icons';

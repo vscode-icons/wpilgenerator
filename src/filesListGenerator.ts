@@ -7,6 +7,7 @@ import type {
 } from './types/index.ts';
 
 import { BaseGenerator } from './base.ts';
+import * as constants from './contants.ts';
 
 export class FilesListGenerator extends BaseGenerator {
   constructor(
@@ -26,9 +27,6 @@ export class FilesListGenerator extends BaseGenerator {
   }
 
   public createList(): string {
-    const darkThemePrefix = 'file_type_';
-    const lightThemePrefix = `${darkThemePrefix}light_`;
-
     const listHeaders = [
       'Name',
       'Extensions / Filenames / Language IDs',
@@ -47,7 +45,7 @@ export class FilesListGenerator extends BaseGenerator {
     mdText += this.getDarkThemeImages(this.files.default.file);
     mdText += this.getLightThemeImages(
       this.files.default.file_light ?? this.files.default.file,
-      this.defaultPrefix,
+      constants.defaultPrefix,
       /* isFolder */ false,
       /* hasLightImage */ !!this.files.default.file_light,
     );
@@ -60,7 +58,7 @@ export class FilesListGenerator extends BaseGenerator {
       mdText += this.getDarkThemeImages(this.files.default.file_light);
       mdText += this.getLightThemeImages(
         this.files.default.file_light,
-        this.defaultPrefix,
+        constants.defaultPrefix,
         /* isFolder */ false,
         /* hasLightImage */ true,
       );
@@ -71,8 +69,8 @@ export class FilesListGenerator extends BaseGenerator {
     this.files.supported.forEach((file: IFileExtension): void => {
       mdText += this.getName(file);
       mdText += this.getExtensions(file);
-      mdText += this.getDarkThemeImages(file, darkThemePrefix);
-      mdText += this.getLightThemeImages(file, lightThemePrefix);
+      mdText += this.getDarkThemeImages(file, constants.filePrefix);
+      mdText += this.getLightThemeImages(file, constants.fileLightPrefix);
       mdText += this.getLineEnd([], -1);
     });
 

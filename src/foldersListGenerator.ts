@@ -7,6 +7,7 @@ import type {
 } from './types/index.ts';
 
 import { BaseGenerator } from './base.ts';
+import * as constants from './contants.ts';
 
 export class FoldersListGenerator extends BaseGenerator {
   constructor(
@@ -26,9 +27,6 @@ export class FoldersListGenerator extends BaseGenerator {
   }
 
   public createList(): string {
-    const darkThemePrefix = 'folder_type_';
-    const lightThemePrefix = `${darkThemePrefix}light_`;
-
     const listHeaders = [
       'Name',
       'Folder Name',
@@ -48,12 +46,12 @@ export class FoldersListGenerator extends BaseGenerator {
     mdText += this.getExtensions(this.folders.default.folder);
     mdText += this.getDarkThemeImages(
       this.folders.default.folder,
-      this.defaultPrefix,
+      constants.defaultPrefix,
       /* isFolder */ true,
     );
     mdText += this.getLightThemeImages(
       this.folders.default.folder,
-      this.defaultPrefix,
+      constants.defaultPrefix,
       /* isFolder */ true,
     );
     mdText += this.getLineEnd([], -1);
@@ -64,12 +62,12 @@ export class FoldersListGenerator extends BaseGenerator {
       mdText += this.getExtensions(this.folders.default.folder_light);
       mdText += this.getDarkThemeImages(
         this.folders.default.folder_light,
-        this.defaultPrefix,
+        constants.defaultPrefix,
         /* isFolder */ true,
       );
       mdText += this.getLightThemeImages(
         this.folders.default.folder_light,
-        this.defaultPrefix,
+        constants.defaultPrefix,
         /* isFolder */ true,
         /* hasLightImage */ true,
       );
@@ -81,12 +79,12 @@ export class FoldersListGenerator extends BaseGenerator {
     mdText += this.getExtensions(this.folders.default.root_folder);
     mdText += this.getDarkThemeImages(
       this.folders.default.root_folder,
-      this.defaultPrefix,
+      constants.defaultPrefix,
       /* isFolder */ true,
     );
     mdText += this.getLightThemeImages(
       this.folders.default.root_folder,
-      this.defaultPrefix,
+      constants.defaultPrefix,
       /* isFolder */ true,
     );
     mdText += this.getLineEnd([], -1);
@@ -97,12 +95,12 @@ export class FoldersListGenerator extends BaseGenerator {
       mdText += this.getExtensions(this.folders.default.root_folder_light);
       mdText += this.getDarkThemeImages(
         this.folders.default.root_folder_light,
-        this.defaultPrefix,
+        constants.defaultPrefix,
         /* isFolder */ true,
       );
       mdText += this.getLightThemeImages(
         this.folders.default.root_folder_light,
-        this.defaultPrefix,
+        constants.defaultPrefix,
         /* isFolder */ true,
         /* hasLightImage */ true,
       );
@@ -115,12 +113,12 @@ export class FoldersListGenerator extends BaseGenerator {
       mdText += this.getExtensions(folder);
       mdText += this.getDarkThemeImages(
         folder,
-        darkThemePrefix,
+        constants.folderPrefix,
         /* isFolder */ true,
       );
       mdText += this.getLightThemeImages(
         folder,
-        lightThemePrefix,
+        constants.folderLightPrefix,
         /* isFolder */ true,
       );
       mdText += this.getLineEnd([], -1);

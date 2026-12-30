@@ -3,12 +3,11 @@ import type { Logger } from './logger.ts';
 
 import fs from 'node:fs/promises';
 
+import * as constants from './contants.ts';
 import * as types from './types/index.ts';
 import * as utils from './utils.ts';
 
 export abstract class BaseGenerator {
-  public readonly defaultPrefix = 'default_';
-
   protected logger: Logger;
   protected logGroupId: string;
   protected readonly imagesUrl: string;
@@ -24,8 +23,12 @@ export abstract class BaseGenerator {
   ) {
     this.logger = logger;
     this.logGroupId = logGroupId;
-    this.imagesUrl = `https://github.com/${pargs.account}/vscode-icons/blob/master/icons/`;
-    this.wikiUrl = `https://raw.githubusercontent.com/wiki/${pargs.account}/vscode-icons`;
+    this.imagesUrl =
+      `https://github.com/${pargs.account}/` +
+      'vscode-icons/blob/master/icons/';
+    this.wikiUrl =
+      `https://raw.githubusercontent.com/wiki/${pargs.account}/` +
+      'vscode-icons';
   }
 
   public async generate(): Promise<types.IResult> {
@@ -153,18 +156,22 @@ export abstract class BaseGenerator {
         ? extension.format
         : types.FileFormat[extension.format];
 
-    extensionPrefix ??= this.defaultPrefix;
+    extensionPrefix ??= constants.defaultPrefix;
 
     // dark theme (closed)
+    const darkClosedFilename =
+      `${extensionPrefix}${extension.icon}.` + fileExtension;
     text +=
-      `![${extension.icon}_dark${isFolder ? '_closed' : ''}](${this.imagesUrl}` +
-      `${extensionPrefix}${extension.icon}.${fileExtension}) `;
+      `![${extension.icon}_dark${isFolder ? '_closed' : ''}](` +
+      `${this.getPreviewUrl(darkClosedFilename, constants.darkTheme)}) `;
 
     if (isFolder) {
       // dark theme (opened)
+      const darkOpenedFilename =
+        `${extensionPrefix}${extension.icon}_opened.` + fileExtension;
       text +=
-        `| ![${extension.icon}_dark_opened](${this.imagesUrl}` +
-        `${extensionPrefix}${extension.icon}_opened.${fileExtension}) `;
+        `| ![${extension.icon}_dark_opened](` +
+        `${this.getPreviewUrl(darkOpenedFilename, constants.darkTheme)}) `;
     }
 
     return text;
@@ -184,34 +191,38 @@ export abstract class BaseGenerator {
 
     extension.format ??= types.FileFormat.svg;
 
-    extensionPrefix ??= this.defaultPrefix;
+    extensionPrefix ??= constants.defaultPrefix;
 
     // A file can declare its own light icon, or a caller can mark a dedicated
     // default extension as a light variant even if it has no `light` property
     const isLightImage =
-      (this.isFileExtension(extension) && !!extension.light) || hasLightImage;
+      ('light' in extension && !!extension.light) || hasLightImage;
     // Light variants retain the supplied prefix; standard images must fall back
     // to the non-light icon naming convention
     const imagePrefix = isLightImage
       ? extensionPrefix
-      : extensionPrefix.replace('light_', '');
+      : extensionPrefix.replace(constants.lightThemePrefix, '');
     // Match the generated alt text to whether a dedicated light icon is shown
-    const theme = isLightImage ? 'light_' : '';
+    const theme = isLightImage ? constants.lightThemePrefix : '';
     const fileExtension =
       typeof extension.format === 'string'
         ? extension.format
         : types.FileFormat[extension.format];
 
     // theme preview (closed)
+    const lightClosedFilename =
+      `${imagePrefix}${extension.icon}.` + fileExtension;
     text +=
-      `![${extension.icon}_${theme}${isFolder ? 'closed' : ''}](${this.imagesUrl}` +
-      `${imagePrefix}${extension.icon}.${fileExtension}) `;
+      `![${extension.icon}_${theme}${isFolder ? 'closed' : ''}](` +
+      `${this.getPreviewUrl(lightClosedFilename, constants.lightTheme)}) `;
 
     if (isFolder) {
       // theme preview (opened)
+      const lightOpenedFilename =
+        `${imagePrefix}${extension.icon}_opened.` + fileExtension;
       text +=
-        `| ![${extension.icon}_${theme}opened](${this.imagesUrl}` +
-        `${imagePrefix}${extension.icon}_opened.${fileExtension}) `;
+        `| ![${extension.icon}_${theme}opened](` +
+        `${this.getPreviewUrl(lightOpenedFilename, constants.lightTheme)}) `;
     }
 
     return text;
@@ -219,6 +230,21 @@ export abstract class BaseGenerator {
 
   public getLineEnd(list: string[], index: number): string {
     return index === list.length - 1 ? '|\n' : '';
+  }
+
+  private getPreviewUrl(
+    filename: string,
+    theme: typeof constants.darkTheme | typeof constants.lightTheme,
+  ): string {
+    if (!filename.toLowerCase().endsWith('.svg')) {
+      return `${this.imagesUrl}${filename}`;
+    }
+
+    if (this.pargs.output === 'repo') {
+      return `${this.wikiUrl}/${constants.previewDirectoryName}/${theme}/${filename}`;
+    }
+
+    return `${constants.previewDirectoryName}/${theme}/${filename}`;
   }
 
   private isFileExtension(value: unknown): value is types.IFileExtension {
@@ -417,9 +443,11 @@ export abstract class BaseGenerator {
 
     this.logger.updateLog('Comparing lists', this.logGroupId);
 
-    const hasChanged = !newIconsList.every(
-      (value, index): boolean => value === currentIconsList[index],
-    );
+    const hasChanged =
+      newIconsList.length !== currentIconsList.length ||
+      !newIconsList.every(
+        (value, index): boolean => value === currentIconsList[index],
+      );
 
     this.logger.updateLog(
       `${hasChanged ? 'C' : 'No c'}hanges detected to: '${this.repoFilename}'`,

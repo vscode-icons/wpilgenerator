@@ -15,6 +15,7 @@ import { clearInterval } from 'node:timers';
 
 import { simpleGit } from 'simple-git';
 
+import * as constants from './contants.ts';
 import { GitClient } from './git-client.ts';
 import { Mutex } from './mutex.ts';
 
@@ -49,6 +50,48 @@ export class SimpleGitClient extends GitClient {
       this.wikiRepoFolder,
       5,
     );
+  }
+
+  public async tryCommitPreviewToWikiRepo(): Promise<boolean> {
+    if (this.pargs.output !== 'repo') {
+      return false;
+    }
+
+    if (!this.wikiRepo) {
+      await this.getWikiRepository();
+    }
+
+    if (!this.wikiRepo) {
+      return false;
+    }
+
+    const spinner: ISpinner = this.logger.spinnerLogStart(
+      'Creating preview commit',
+      this.logGroupId,
+    );
+
+    try {
+      await this.mutex.lock();
+      await this.wikiRepo.add(constants.previewDirectoryName);
+      const result: CommitResult = await this.wikiRepo.commit(
+        ':robot: Update icon previews',
+        {
+          '--author': 'vscode-icons-bot <vscode-icons-bot@github.com>',
+          '--date': +(Date.now() / 1000).toFixed(0),
+        },
+      );
+      this.mutex.unlock();
+      this.logger.spinnerLogStop(
+        spinner,
+        `Commit created: ${result.commit}`,
+        this.logGroupId,
+      );
+      return true;
+    } catch (e) {
+      clearInterval(spinner.timer);
+      this.mutex.unlock();
+      throw e;
+    }
   }
 
   public async tryCommitToWikiRepo(
@@ -177,12 +220,8 @@ export class SimpleGitClient extends GitClient {
       // lock the process for concurrent commits
       await this.mutex.lock();
 
-      // git add & commit
-      const result: CommitResult = await repo.commit(
-        commitMessage,
-        filename,
-        options,
-      );
+      await repo.add(filename);
+      const result: CommitResult = await repo.commit(commitMessage, options);
 
       this.mutex.unlock();
 
@@ -195,6 +234,7 @@ export class SimpleGitClient extends GitClient {
       return true;
     } catch (e) {
       clearInterval(spinner.timer);
+      this.mutex.unlock();
       throw e;
     }
   }

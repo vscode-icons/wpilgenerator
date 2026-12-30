@@ -5,9 +5,10 @@ import type { IParsedArgs } from './types/index.ts';
 
 import yargs from 'yargs';
 
+import * as constants from './contants.ts';
+
 export class YargsParser {
   private readonly allowedOutputs = ['file', 'repo'];
-  private readonly defaultAccount = 'vscode-icons';
   private readonly yargs = yargs(process.argv.slice(2));
 
   constructor(private logger: Logger) {
@@ -22,7 +23,7 @@ export class YargsParser {
       account: {
         alias: 'a',
         description: 'The GitHub account to use',
-        default: this.defaultAccount,
+        default: constants.defaultAccount,
         requiresArg: true,
         type: 'string',
       },
@@ -70,7 +71,7 @@ export class YargsParser {
       this.logger.error(`No token provided`);
       process.exit(1);
     }
-    if (pargs.account !== this.defaultAccount) {
+    if (pargs.account !== constants.defaultAccount) {
       this.logger.log(`Using account: ${pargs.account as string}`);
     }
     return true;

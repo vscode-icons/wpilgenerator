@@ -7,6 +7,7 @@ import type {
 import { FilesListGenerator } from './filesListGenerator.ts';
 import { FoldersListGenerator } from './foldersListGenerator.ts';
 import { Logger } from './logger.ts';
+import { PreviewGenerator } from './previewGenerator.ts';
 import { SimpleGitClient } from './simplegit-client.ts';
 import { findDirectory, findFile } from './utils.ts';
 import { YargsParser } from './yargsParser.ts';
@@ -60,6 +61,13 @@ export async function main(): Promise<void> {
       gitClient.getWikiRepository(),
     ]);
 
+    const previewsChanged = await new PreviewGenerator(
+      files,
+      folders,
+      pargs,
+      gitClient,
+    ).generate();
+
     let results: IResult[] = [];
     switch (pargs.command) {
       case 'all': {
@@ -101,20 +109,22 @@ export async function main(): Promise<void> {
       }
     }
 
-    let hasCommit = false;
-    if (results.length > 0) {
-      await Promise.all(
-        results.map(async (result: IResult): Promise<void> => {
-          hasCommit ||= await gitClient.tryCommitToWikiRepo(
-            result.filename,
-            result.content,
-          );
-        }),
-      );
+    let commitCount = 0;
+    if (previewsChanged) {
+      commitCount += (await gitClient.tryCommitPreviewToWikiRepo()) ? 1 : 0;
     }
 
-    if (hasCommit) {
-      await gitClient.tryPushToWikiRepo(results.length);
+    if (results.length > 0) {
+      const pageCommits = await Promise.all(
+        results.map((result: IResult): Promise<boolean> =>
+          gitClient.tryCommitToWikiRepo(result.filename, result.content),
+        ),
+      );
+      commitCount += pageCommits.filter(Boolean).length;
+    }
+
+    if (commitCount > 0) {
+      await gitClient.tryPushToWikiRepo(commitCount);
     }
 
     logger.log('Finished');

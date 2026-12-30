@@ -5,11 +5,12 @@ import { pathUnixJoin } from './utils.ts';
 
 export abstract class GitClient {
   public readonly dirname: string;
+  public readonly codeRepoFolder: string;
+  public readonly codeRepoRootFolder: string;
   public readonly wikiRepoFolder: string;
 
   protected readonly codeRepoUrl: string;
   protected readonly wikiRepoUrl: string;
-  protected readonly codeRepoFolder: string;
   protected readonly logGroupId: string;
   protected logger: Logger;
   protected pargs: IParsedArgs;
@@ -19,6 +20,7 @@ export abstract class GitClient {
     this.pargs = pargs;
     this.codeRepoUrl = `https://github.com/${this.pargs.account}/vscode-icons`;
     this.wikiRepoUrl = `${this.codeRepoUrl}.wiki`;
+    this.codeRepoRootFolder = rootDir;
     this.dirname = pathUnixJoin(rootDir, './../../');
     this.codeRepoFolder = pathUnixJoin(
       this.dirname,
@@ -37,6 +39,8 @@ export abstract class GitClient {
   public abstract getCodeRepository(): Promise<void>;
 
   public abstract getWikiRepository(): Promise<void>;
+
+  public abstract tryCommitPreviewToWikiRepo(): Promise<boolean>;
 
   public abstract tryCommitToWikiRepo(
     filename: string,
