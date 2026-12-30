@@ -1,10 +1,7 @@
-import type http from 'node:http';
-
 import type { GitClient } from './git-client.ts';
 import type { Logger } from './logger.ts';
 
 import fs from 'node:fs/promises';
-import https from 'node:https';
 
 import * as types from './types/index.ts';
 import * as utils from './utils.ts';
@@ -370,29 +367,21 @@ export abstract class BaseGenerator {
     );
 
     try {
-      const response = await new Promise<http.IncomingMessage>(
-        (resolve, reject): void => {
-          https.get(new URL(uri), resolve).on('error', reject);
-        },
-      );
+      const response = await fetch(uri);
 
-      if (response.statusCode !== 200) {
+      if (response.status !== 200) {
         throw new Error(
-          response.statusMessage ?? `HTTP status ${response.statusCode}`,
+          response.statusText || `HTTP status ${response.status}`,
         );
       }
 
-      const body: Uint8Array[] = [];
-      for await (const chunk of response as AsyncIterable<Uint8Array>) {
-        body.push(chunk);
-      }
-
+      const content = await response.text();
       this.logger.spinnerLogStop(
         spinner,
         'Wiki page received',
         this.logGroupId,
       );
-      return Buffer.concat(body).toString();
+      return content;
     } catch (e: unknown) {
       clearInterval(spinner.timer);
       throw e instanceof Error ? e : new Error(String(e));
