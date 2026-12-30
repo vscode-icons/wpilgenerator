@@ -5,7 +5,6 @@ import type { Logger } from './logger.ts';
 
 import fs from 'node:fs';
 import https from 'node:https';
-import url from 'node:url';
 
 import * as types from './types/index.ts';
 import * as utils from './utils.ts';
@@ -371,10 +370,9 @@ export abstract class BaseGenerator {
     );
 
     try {
-      const options: https.RequestOptions = url.parse(uri);
       const response = await new Promise<http.IncomingMessage>(
         (resolve, reject): void => {
-          https.get(options, resolve).on('error', reject);
+          https.get(new URL(uri), resolve).on('error', reject);
         },
       );
 
