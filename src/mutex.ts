@@ -1,19 +1,13 @@
+import { setTimeout } from 'node:timers/promises';
+
 export class Mutex {
   private locked = false;
 
-  public lock(): Promise<void> {
-    return new Promise(
-      (resolve: (value: void | PromiseLike<void>) => void): void => {
-        if (this.locked) {
-          setTimeout((): void => {
-            resolve(this.lock());
-          }, 10);
-        } else {
-          this.locked = true;
-          resolve();
-        }
-      },
-    );
+  public async lock(): Promise<void> {
+    while (this.locked) {
+      await setTimeout(10);
+    }
+    this.locked = true;
   }
 
   public unlock(): void {
