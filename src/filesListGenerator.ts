@@ -45,7 +45,12 @@ export class FilesListGenerator extends BaseGenerator {
     mdText += this.getName(this.files.default.file);
     mdText += this.getExtensions(this.files.default.file);
     mdText += this.getDarkThemeImages(this.files.default.file);
-    mdText += this.getLightThemeImages(this.files.default.file_light);
+    mdText += this.getLightThemeImages(
+      this.files.default.file_light ?? this.files.default.file,
+      this.defaultPrefix,
+      /* isFolder */ false,
+      /* hasLightImage */ !!this.files.default.file_light,
+    );
     mdText += this.getLineEnd([], -1);
 
     // Default File Light Theme

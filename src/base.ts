@@ -137,7 +137,7 @@ export abstract class BaseGenerator {
 
   public getDarkThemeImages(
     extension?: types.IDefaultExtension,
-    extensionPrefix: string = this.defaultPrefix,
+    extensionPrefix?: string,
     isFolder = false,
   ): string {
     let text = '| ';
@@ -152,6 +152,8 @@ export abstract class BaseGenerator {
       typeof extension.format === 'string'
         ? extension.format
         : types.FileFormat[extension.format];
+
+    extensionPrefix ??= this.defaultPrefix;
 
     // dark theme (closed)
     text +=
@@ -172,7 +174,7 @@ export abstract class BaseGenerator {
 
   public getLightThemeImages(
     extension?: types.IDefaultExtension,
-    extensionPrefix: string = this.defaultPrefix,
+    extensionPrefix?: string,
     isFolder = false,
     hasLightImage = false,
   ): string {
@@ -184,30 +186,36 @@ export abstract class BaseGenerator {
 
     extension.format ??= types.FileFormat.svg;
 
-    if (
-      !this.isFileExtension(extension) ||
-      (!extension.light && !hasLightImage)
-    ) {
-      return isFolder ? `${text}| ` : text;
-    }
+    extensionPrefix ??= this.defaultPrefix;
 
+    // A file can declare its own light icon, or a caller can mark a dedicated
+    // default extension as a light variant even if it has no `light` property
+    const isLightImage =
+      (this.isFileExtension(extension) && !!extension.light) || hasLightImage;
+    // Light variants retain the supplied prefix; standard images must fall back
+    // to the non-light icon naming convention
+    const imagePrefix = isLightImage
+      ? extensionPrefix
+      : extensionPrefix.replace('light_', '');
+    // Match the generated alt text to whether a dedicated light icon is shown
+    const theme = isLightImage ? 'light_' : '';
     const fileExtension =
       typeof extension.format === 'string'
         ? extension.format
         : types.FileFormat[extension.format];
 
-    // light theme (closed)
+    // theme preview (closed)
     text +=
-      `<span style="background-color: white">![${extension.icon}_light` +
-      `${isFolder ? '_closed' : ''}](${this.imagesUrl}` +
-      `${extensionPrefix}${extension.icon}.${fileExtension})</span> `;
+      `<span style="background-color: white">![${extension.icon}_${theme}` +
+      `${isFolder ? 'closed' : ''}](${this.imagesUrl}` +
+      `${imagePrefix}${extension.icon}.${fileExtension})</span> `;
 
     if (isFolder) {
-      // light theme (opened)
+      // theme preview (opened)
       text +=
         `| <span style="background-color: white">` +
-        `![${extension.icon}_light_opened](${this.imagesUrl}` +
-        `${extensionPrefix}${extension.icon}_opened.${fileExtension})</span> `;
+        `![${extension.icon}_${theme}opened](${this.imagesUrl}` +
+        `${imagePrefix}${extension.icon}_opened.${fileExtension})</span> `;
     }
 
     return text;
