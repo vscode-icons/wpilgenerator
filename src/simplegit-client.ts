@@ -19,6 +19,7 @@ import { GitClient } from './git-client.ts';
 import { Mutex } from './mutex.ts';
 
 const gitOptions: Partial<SimpleGitOptions> = {
+  allowConfig: ['credential.username'],
   unsafe: { allowUnsafeCredentialHelper: true },
 };
 
