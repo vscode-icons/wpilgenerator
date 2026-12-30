@@ -1,7 +1,7 @@
 import type { Logger } from './logger.ts';
 import type { IParsedArgs } from './types/index.ts';
 
-import { findDirectorySync, pathUnixJoin } from './utils.ts';
+import { pathUnixJoin } from './utils.ts';
 
 export abstract class GitClient {
   public readonly dirname: string;
@@ -14,12 +14,12 @@ export abstract class GitClient {
   protected logger: Logger;
   protected pargs: IParsedArgs;
 
-  constructor(pargs: IParsedArgs, logger: Logger) {
+  constructor(pargs: IParsedArgs, logger: Logger, rootDir: string) {
     this.logger = logger;
     this.pargs = pargs;
     this.codeRepoUrl = `https://github.com/${this.pargs.account}/vscode-icons`;
     this.wikiRepoUrl = `${this.codeRepoUrl}.wiki`;
-    this.dirname = pathUnixJoin(findDirectorySync('vscode-icons'), './../../');
+    this.dirname = pathUnixJoin(rootDir, './../../');
     this.codeRepoFolder = pathUnixJoin(
       this.dirname,
       this.pargs.account,

@@ -8,7 +8,7 @@ import { FilesListGenerator } from './filesListGenerator.ts';
 import { FoldersListGenerator } from './foldersListGenerator.ts';
 import { Logger } from './logger.ts';
 import { SimpleGitClient } from './simplegit-client.ts';
-import { findDirectorySync, findFileSync } from './utils.ts';
+import { findDirectory, findFile } from './utils.ts';
 import { YargsParser } from './yargsParser.ts';
 
 export async function main(): Promise<void> {
@@ -17,10 +17,8 @@ export async function main(): Promise<void> {
   try {
     const yargsParser = new YargsParser(logger);
     const pargs = await yargsParser.parse();
-    const gitClient = new SimpleGitClient(pargs, logger);
-
     // Locate 'vscode-icons' root directory
-    const rootDir = findDirectorySync('vscode-icons');
+    const rootDir = await findDirectory('vscode-icons');
 
     if (!rootDir) {
       throw Error(
@@ -29,20 +27,25 @@ export async function main(): Promise<void> {
       );
     }
 
+    const gitClient = new SimpleGitClient(pargs, logger, rootDir);
+
     // Find files and folders path
     const baseRegex =
       'src(?:(?:\\/|\\\\)[a-zA-Z0-9\\s_@-^!#$%&+={}\\[\\]]+)*(?:\\/|\\\\)';
     const extensionsRegex = new RegExp(`${baseRegex}supportedExtensions\\.js`);
-    const filesPath = findFileSync(extensionsRegex, rootDir)[0];
+    const filesPaths = await findFile(extensionsRegex, rootDir);
     const foldersRegex = new RegExp(`${baseRegex}supportedFolders\\.js`);
-    const foldersPath = findFileSync(foldersRegex, rootDir)[0];
+    const foldersPaths = await findFile(foldersRegex, rootDir);
 
-    if (!filesPath || !foldersPath) {
+    if (!filesPaths.length || !foldersPaths.length) {
       throw Error(
         `Looks like 'vscode-icons' has not been build yet, ` +
           `try performing a build first.`,
       );
     }
+
+    const filesPath = filesPaths[0];
+    const foldersPath = foldersPaths[0];
 
     const files: IFileCollection = (
       (await import(filesPath)) as Record<string, IFileCollection>

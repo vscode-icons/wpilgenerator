@@ -10,7 +10,7 @@ import type {
 import type { Logger } from './logger.ts';
 import type { IParsedArgs, ISpinner } from './types/index.ts';
 
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import { clearInterval } from 'node:timers';
 
 import { simpleGit } from 'simple-git';
@@ -26,8 +26,8 @@ export class SimpleGitClient extends GitClient {
   private mutex: Mutex;
   private wikiRepo: SimpleGit | undefined;
 
-  constructor(pargs: IParsedArgs, logger: Logger) {
-    super(pargs, logger);
+  constructor(pargs: IParsedArgs, logger: Logger, rootDir: string) {
+    super(pargs, logger, rootDir);
     this.mutex = new Mutex();
   }
 
@@ -99,14 +99,26 @@ export class SimpleGitClient extends GitClient {
     await this.push(this.wikiRepo, remote, numOfCommit);
   }
 
-  private getRepository(
+  private async getRepository(
     url: string,
     repoFolder: string,
     depth?: number,
   ): Promise<SimpleGit> {
-    return url && !fs.existsSync(repoFolder)
-      ? this.cloneRepo(url, repoFolder, depth)
-      : Promise.resolve(simpleGit(repoFolder, gitOptions));
+    if (url) {
+      try {
+        await fs.access(repoFolder);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          'code' in error &&
+          (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+        ) {
+          return this.cloneRepo(url, repoFolder, depth);
+        }
+        throw error;
+      }
+    }
+    return simpleGit(repoFolder, gitOptions);
   }
 
   private async cloneRepo(

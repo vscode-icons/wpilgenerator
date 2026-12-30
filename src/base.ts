@@ -3,7 +3,7 @@ import type http from 'node:http';
 import type { GitClient } from './git-client.ts';
 import type { Logger } from './logger.ts';
 
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import https from 'node:https';
 
 import * as types from './types/index.ts';
@@ -43,7 +43,7 @@ export abstract class BaseGenerator {
 
     const newWikiPage = this.createNewWikiPage(wikiPageContent, createdList);
 
-    this.tryWriteToFile(newWikiPage);
+    await this.tryWriteToFile(newWikiPage);
 
     return { filename: this.wikiPageFilename, content: newWikiPage };
   }
@@ -230,7 +230,7 @@ export abstract class BaseGenerator {
     return text.replace(regex, `\\${match[0]}`);
   }
 
-  private tryWriteToFile(content: string): void {
+  private async tryWriteToFile(content: string): Promise<void> {
     if (!content) {
       return;
     }
@@ -249,7 +249,7 @@ export abstract class BaseGenerator {
       `Writing new wiki page to: ${filePathLog}`,
       this.logGroupId,
     );
-    fs.writeFileSync(filePath, content);
+    await fs.writeFile(filePath, content);
   }
 
   private createNewWikiPage(wikiPage: string, newList: string): string {
@@ -357,7 +357,7 @@ export abstract class BaseGenerator {
         )}`,
         this.logGroupId,
       );
-      let content = fs.readFileSync(filePath).toString();
+      let content = await fs.readFile(filePath, 'utf8');
       content = content.endsWith('\n') ? content : `${content}\n`;
       return content;
     }

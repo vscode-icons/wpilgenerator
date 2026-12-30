@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 
 export function pathUnixJoin(...paths: string[]): string {
@@ -19,43 +19,46 @@ export function combine(
   );
 }
 
-export function findDirectorySync(dirName: string): string {
+export async function findDirectory(dirName: string): Promise<string> {
   let dir = path.resolve();
   const root = path.parse(dir).root;
   while (true) {
-    let lookupDir: string | undefined;
     try {
-      fs.accessSync(path.resolve(dir, dirName));
-      lookupDir = dirName;
-    } catch {
-      lookupDir = undefined;
+      await fs.access(path.resolve(dir, dirName));
+      return path.join(dir, dirName);
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !('code' in error) ||
+        (error.code !== 'ENOENT' && error.code !== 'ENOTDIR')
+      ) {
+        throw error;
+      }
     }
-    if (lookupDir) {
-      return path.join(dir, lookupDir);
-    } else if (dir === root) {
+    if (dir === root) {
       return dir;
     }
     dir = path.dirname(dir);
   }
 }
 
-export function findFileSync(
+export async function findFile(
   filePath: string | RegExp,
   rootPath?: string,
   results?: string[],
-): string[] {
+): Promise<string[]> {
   if (!rootPath) {
     rootPath = path.resolve();
   }
   if (!results) {
     results = [];
   }
-  const files = fs.readdirSync(rootPath);
+  const files = await fs.readdir(rootPath);
   for (const file of files) {
     const filename = path.join(rootPath, file);
-    const stat = fs.lstatSync(filename);
+    const stat = await fs.lstat(filename);
     if (stat.isDirectory()) {
-      findFileSync(filePath, filename, results);
+      await findFile(filePath, filename, results);
     }
     if (filePath instanceof RegExp) {
       if (filePath.test(filename)) {
