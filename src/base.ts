@@ -237,7 +237,9 @@ export abstract class BaseGenerator {
     }
 
     const dirname =
-      this.pargs.output === 'repo' ? this.gitClient.wikiRepoFolder : __dirname;
+      this.pargs.output === 'repo'
+        ? this.gitClient.wikiRepoFolder
+        : import.meta.dirname;
     const filePath = utils.pathUnixJoin(dirname, this.wikiPageFilename);
     const filePathLog =
       this.pargs.output === 'repo'
