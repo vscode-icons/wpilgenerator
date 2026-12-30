@@ -345,62 +345,60 @@ export abstract class BaseGenerator {
     return strToReplace;
   }
 
-  private getWikiPage(): Promise<string> {
-    return new Promise((res, rej): void => {
-      if (this.pargs.output === 'repo') {
-        try {
-          const filePath = utils.pathUnixJoin(
-            this.gitClient.wikiRepoFolder,
-            this.wikiPageFilename,
-          );
-          this.logger.log(
-            `Reading wiki page from: ${filePath.replace(
-              `${this.gitClient.dirname}`,
-              '',
-            )}`,
-            this.logGroupId,
-          );
-          let content = fs.readFileSync(filePath).toString();
-          content = content.endsWith('\n') ? content : `${content}\n`;
-          return res(content);
-        } catch (e: unknown) {
-          return rej(e instanceof Error ? e : new Error(String(e)));
-        }
-      }
-
-      const uri = `${this.wikiUrl}/${this.wikiPageFilename}`;
-
-      const spinner: types.ISpinner = this.logger.spinnerLogStart(
-        `Requesting wiki page from: ${uri}`,
+  private async getWikiPage(): Promise<string> {
+    if (this.pargs.output === 'repo') {
+      const filePath = utils.pathUnixJoin(
+        this.gitClient.wikiRepoFolder,
+        this.wikiPageFilename,
+      );
+      this.logger.log(
+        `Reading wiki page from: ${filePath.replace(
+          `${this.gitClient.dirname}`,
+          '',
+        )}`,
         this.logGroupId,
       );
+      let content = fs.readFileSync(filePath).toString();
+      content = content.endsWith('\n') ? content : `${content}\n`;
+      return content;
+    }
 
-      const response = (resp: http.IncomingMessage): void => {
-        const body: Uint8Array[] = [];
-        resp
-          .on('error', (err: Error): void => {
-            clearInterval(spinner.timer);
-            rej(new Error(err.stack ?? err.message));
-          })
-          .on('data', (chunk: Uint8Array): number => body.push(chunk))
-          .on('end', (): void => {
-            this.logger.spinnerLogStop(
-              spinner,
-              'Wiki page received',
-              this.logGroupId,
-            );
-            return res(Buffer.concat(body).toString());
-          });
+    const uri = `${this.wikiUrl}/${this.wikiPageFilename}`;
 
-        if (resp.statusCode !== 200) {
-          return rej(
-            new Error(resp.statusMessage ?? `HTTP status ${resp.statusCode}`),
-          );
-        }
-      };
+    const spinner: types.ISpinner = this.logger.spinnerLogStart(
+      `Requesting wiki page from: ${uri}`,
+      this.logGroupId,
+    );
+
+    try {
       const options: https.RequestOptions = url.parse(uri);
-      https.get(options, response);
-    });
+      const response = await new Promise<http.IncomingMessage>(
+        (resolve, reject): void => {
+          https.get(options, resolve).on('error', reject);
+        },
+      );
+
+      if (response.statusCode !== 200) {
+        throw new Error(
+          response.statusMessage ?? `HTTP status ${response.statusCode}`,
+        );
+      }
+
+      const body: Uint8Array[] = [];
+      for await (const chunk of response as AsyncIterable<Uint8Array>) {
+        body.push(chunk);
+      }
+
+      this.logger.spinnerLogStop(
+        spinner,
+        'Wiki page received',
+        this.logGroupId,
+      );
+      return Buffer.concat(body).toString();
+    } catch (e: unknown) {
+      clearInterval(spinner.timer);
+      throw e instanceof Error ? e : new Error(String(e));
+    }
   }
 
   private compareLists(wikiPageContent: string, createdList: string): boolean {
