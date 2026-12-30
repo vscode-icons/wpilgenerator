@@ -155,15 +155,16 @@ export abstract class BaseGenerator {
 
     // dark theme (closed)
     text +=
-      `![${extension.icon}_dark${isFolder ? '_closed' : ''}](${
-        this.imagesUrl
-      }` + `${extensionPrefix}${extension.icon}.${fileExtension}) `;
+      `<span style="background-color: black">![${extension.icon}_dark` +
+      `${isFolder ? '_closed' : ''}](${this.imagesUrl}` +
+      `${extensionPrefix}${extension.icon}.${fileExtension})</span> `;
 
     if (isFolder) {
       // dark theme (opened)
       text +=
-        `| ![${extension.icon}_dark_opened](${this.imagesUrl}` +
-        `${extensionPrefix}${extension.icon}_opened.${fileExtension}) `;
+        `| <span style="background-color: black">` +
+        `![${extension.icon}_dark_opened](${this.imagesUrl}` +
+        `${extensionPrefix}${extension.icon}_opened.${fileExtension})</span> `;
     }
 
     return text;
@@ -197,14 +198,16 @@ export abstract class BaseGenerator {
 
     // light theme (closed)
     text +=
-      `![${extension.icon}_light${isFolder ? '_closed' : ''}](${this.imagesUrl}` +
-      `${extensionPrefix}${extension.icon}.${fileExtension}) `;
+      `<span style="background-color: white">![${extension.icon}_light` +
+      `${isFolder ? '_closed' : ''}](${this.imagesUrl}` +
+      `${extensionPrefix}${extension.icon}.${fileExtension})</span> `;
 
     if (isFolder) {
       // light theme (opened)
       text +=
-        `| ![${extension.icon}_light_opened](${this.imagesUrl}` +
-        `${extensionPrefix}${extension.icon}_opened.${fileExtension}) `;
+        `| <span style="background-color: white">` +
+        `![${extension.icon}_light_opened](${this.imagesUrl}` +
+        `${extensionPrefix}${extension.icon}_opened.${fileExtension})</span> `;
     }
 
     return text;
