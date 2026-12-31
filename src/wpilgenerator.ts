@@ -1,4 +1,5 @@
 import type {
+  Extension,
   FileCollection,
   FolderCollection,
   Result,
@@ -59,6 +60,26 @@ export async function main(): Promise<void> {
       gitClient.getCodeRepository(),
       gitClient.getWikiRepository(),
     ]);
+
+    // Sort files
+    Object.values(files.default)
+      .sort()
+      .sort((a: Extension, b: Extension): number =>
+        a.icon.localeCompare(b.icon),
+      );
+    files.supported.sort((a: Extension, b: Extension): number =>
+      a.icon.localeCompare(b.icon),
+    );
+
+    // Sort folders
+    Object.values(folders.default)
+      .sort()
+      .sort((a: Extension, b: Extension): number =>
+        a.icon.localeCompare(b.icon),
+      );
+    folders.supported.sort((a: Extension, b: Extension): number =>
+      a.icon.localeCompare(b.icon),
+    );
 
     const previewsChanged = await new PreviewGenerator(
       files,
