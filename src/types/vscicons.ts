@@ -97,3 +97,11 @@ export interface Language {
   knownExtensions?: string[];
   knownFilenames?: string[];
 }
+
+export interface SupportedExtensions {
+  extensions: FileCollection;
+}
+
+export interface SupportedFolders {
+  extensions: FolderCollection;
+}

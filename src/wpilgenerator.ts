@@ -2,6 +2,8 @@ import type {
   FileCollection,
   FolderCollection,
   Result,
+  SupportedExtensions,
+  SupportedFolders,
 } from './types/index.ts';
 
 import { FilesListGenerator } from './filesListGenerator.ts';
@@ -47,13 +49,10 @@ export async function main(): Promise<void> {
 
     const filesPath = filesPaths[0];
     const foldersPath = foldersPaths[0];
-
-    const files: FileCollection = (
-      (await import(filesPath)) as Record<string, FileCollection>
-    ).extensions;
-    const folders: FolderCollection = (
-      (await import(foldersPath)) as Record<string, FolderCollection>
-    ).extensions;
+    const filesModule = (await import(filesPath)) as SupportedExtensions;
+    const foldersModule = (await import(foldersPath)) as SupportedFolders;
+    const files: FileCollection = filesModule.extensions;
+    const folders: FolderCollection = foldersModule.extensions;
 
     // clone or open repo
     await Promise.all([
