@@ -87,21 +87,10 @@ export class PreviewGenerator {
       );
     });
 
-    const outputDirectory =
-      this.pargs.output === 'repo'
-        ? utils.pathUnixJoin(
-            this.gitClient.wikiRepoFolder,
-            constants.previewDirectoryName,
-          )
-        : utils.pathUnixJoin(
-            import.meta.dirname,
-            constants.previewDirectoryName,
-          );
     const sourceRoot =
       this.pargs.output === 'repo'
         ? this.gitClient.codeRepoFolder
         : this.gitClient.codeRepoRootFolder;
-
     const transformed = await Promise.all(
       [...this.previews.entries()].map(
         async ([previewPath, filename]): Promise<[string, string]> => {
@@ -127,7 +116,16 @@ export class PreviewGenerator {
         },
       ),
     );
-
+    const outputDirectory =
+      this.pargs.output === 'repo'
+        ? utils.pathUnixJoin(
+            this.gitClient.wikiRepoFolder,
+            constants.previewDirectoryName,
+          )
+        : utils.pathUnixJoin(
+            import.meta.dirname,
+            constants.previewDirectoryName,
+          );
     const existing = await this.collectFiles(outputDirectory);
     const existingSet = new Set(existing);
     const expectedSet = new Set(
@@ -197,9 +195,7 @@ export class PreviewGenerator {
       `${darkPrefix}${extension.icon}.${format}`,
       constants.darkTheme,
     );
-    const imagePrefix = lightVariant
-      ? lightPrefix
-      : lightPrefix.replace('light_', '');
+    const imagePrefix = lightVariant ? lightPrefix : darkPrefix;
     this.addPreview(
       `${imagePrefix}${extension.icon}.${format}`,
       constants.lightTheme,
@@ -221,9 +217,7 @@ export class PreviewGenerator {
         `${darkPrefix}${extension.icon}${suffix}.${format}`,
         constants.darkTheme,
       );
-      const imagePrefix = lightVariant
-        ? lightPrefix
-        : lightPrefix.replace('light_', '');
+      const imagePrefix = lightVariant ? lightPrefix : darkPrefix;
       this.addPreview(
         `${imagePrefix}${extension.icon}${suffix}.${format}`,
         constants.lightTheme,
