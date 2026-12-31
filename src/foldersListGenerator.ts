@@ -43,7 +43,11 @@ export class FoldersListGenerator extends BaseGenerator {
 
     // Default Folder Dark Theme
     mdText += this.getName(this.folders.default.folder);
-    mdText += this.getExtensions(this.folders.default.folder);
+    mdText += this.getExtensions(
+      this.folders.default.folder,
+      [],
+      /* isFolder */ true,
+    );
     mdText += this.getDarkThemeImages(
       this.folders.default.folder,
       constants.defaultPrefix,
@@ -59,7 +63,11 @@ export class FoldersListGenerator extends BaseGenerator {
     // Default Folder Light Theme
     if (this.folders.default.folder_light) {
       mdText += this.getName(this.folders.default.folder_light);
-      mdText += this.getExtensions(this.folders.default.folder_light);
+      mdText += this.getExtensions(
+        this.folders.default.folder_light,
+        [],
+        /* isFolder */ true,
+      );
       mdText += this.getDarkThemeImages(
         this.folders.default.folder_light,
         constants.defaultPrefix,
@@ -76,7 +84,11 @@ export class FoldersListGenerator extends BaseGenerator {
 
     // Default Root Folder Dark Theme
     mdText += this.getName(this.folders.default.root_folder);
-    mdText += this.getExtensions(this.folders.default.root_folder);
+    mdText += this.getExtensions(
+      this.folders.default.root_folder,
+      [],
+      /* isFolder */ true,
+    );
     mdText += this.getDarkThemeImages(
       this.folders.default.root_folder,
       constants.defaultPrefix,
@@ -92,7 +104,11 @@ export class FoldersListGenerator extends BaseGenerator {
     // Default Root Folder Light Theme
     if (this.folders.default.root_folder_light) {
       mdText += this.getName(this.folders.default.root_folder_light);
-      mdText += this.getExtensions(this.folders.default.root_folder_light);
+      mdText += this.getExtensions(
+        this.folders.default.root_folder_light,
+        [],
+        /* isFolder */ true,
+      );
       mdText += this.getDarkThemeImages(
         this.folders.default.root_folder_light,
         constants.defaultPrefix,
@@ -110,7 +126,7 @@ export class FoldersListGenerator extends BaseGenerator {
     // Supported Folders
     this.folders.supported.forEach((folder: FolderExtension): void => {
       mdText += this.getName(folder);
-      mdText += this.getExtensions(folder);
+      mdText += this.getExtensions(folder, [], /* isFolder */ true);
       mdText += this.getDarkThemeImages(
         folder,
         constants.folderPrefix,

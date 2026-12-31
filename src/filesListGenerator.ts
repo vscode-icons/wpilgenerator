@@ -65,10 +65,31 @@ export class FilesListGenerator extends BaseGenerator {
       mdText += this.getLineEnd([], -1);
     }
 
+    const groups = new Map<string, FileExtension[]>();
+    this.files.supported.forEach((file): void => {
+      const group = groups.get(file.icon) ?? [];
+      group.push(file);
+      groups.set(file.icon, group);
+    });
+
     // Supported Files
-    this.files.supported.forEach((file: FileExtension): void => {
+    groups.forEach((group): void => {
+      const [file, ...additionalExtensions] = group;
+      // if (
+      //   additionalExtensions.some(
+      //     (entry): boolean =>
+      //       this.getFormat(entry) !== this.getFormat(file) ||
+      //       !!entry.light !== !!file.light,
+      //   )
+      // ) {
+      //   throw new Error(`Conflicting preview metadata for icon '${file.icon}'`);
+      // }
       mdText += this.getName(file);
-      mdText += this.getExtensions(file);
+      mdText += this.getExtensions(
+        file,
+        additionalExtensions,
+        /* isFolder */ false,
+      );
       mdText += this.getDarkThemeImages(file, constants.filePrefix);
       mdText += this.getLightThemeImages(file, constants.fileLightPrefix);
       mdText += this.getLineEnd([], -1);

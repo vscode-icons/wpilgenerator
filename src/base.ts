@@ -72,7 +72,11 @@ export abstract class BaseGenerator {
     return text;
   }
 
-  public getExtensions(fileExtension?: types.DefaultExtension): string {
+  public getExtensions(
+    fileExtension?: types.DefaultExtension,
+    additionalExtensions: types.FileExtension[] = [],
+    isFolder: boolean = false,
+  ): string {
     let text = '| ';
 
     if (!fileExtension) {
@@ -81,28 +85,22 @@ export abstract class BaseGenerator {
 
     text += this.pargs.useSmallFonts ? '<sub>' : '';
 
-    if (this.isFileExtension(fileExtension)) {
-      if (fileExtension.filename) {
-        // filenames
-        text += this.getAssociations(
-          fileExtension,
-          'bold',
-          /* filename */ true,
-        );
-      } else {
-        // extensions
-        text += this.getAssociations(fileExtension);
-      }
-
-      if (fileExtension.languages?.length ?? 0 > 0) {
-        // // In case there are extensions entries or filenames already
-        // text =
-        //   text !== '| ' && text !== '| <sub>'
-        //     ? text.replace(/\s*$/, ', ')
-        //     : text;
-        text += this.getLanguageIds(fileExtension);
-      }
-    }
+    const extensions = [fileExtension, ...additionalExtensions].filter(
+      (entry): entry is types.FileExtension => this.isFileExtension(entry),
+    );
+    text += this.getAssociations(
+      extensions.filter((entry): boolean => !entry.filename),
+      'regular',
+      /* filename */ false,
+      isFolder,
+    );
+    text += this.getAssociations(
+      extensions.filter((entry): boolean => !!entry.filename),
+      'bold',
+      /* filename */ true,
+      isFolder,
+    );
+    text += this.getLanguageIds(extensions);
 
     text = this.pargs.useSmallFonts ? text.replace(/\s*$/, '</sub> ') : text;
 
@@ -122,10 +120,7 @@ export abstract class BaseGenerator {
 
     extension.format ??= types.FileFormat.svg;
 
-    const fileExtension =
-      typeof extension.format === 'string'
-        ? extension.format
-        : types.FileFormat[extension.format];
+    const fileExtension = this.getFormat(extension);
 
     extensionPrefix ??= constants.defaultPrefix;
 
@@ -175,10 +170,7 @@ export abstract class BaseGenerator {
       : extensionPrefix.replace(constants.lightThemePrefix, '');
     // Match the generated alt text to whether a dedicated light icon is shown
     const theme = isLightImage ? constants.lightThemePrefix : '';
-    const fileExtension =
-      typeof extension.format === 'string'
-        ? extension.format
-        : types.FileFormat[extension.format];
+    const fileExtension = this.getFormat(extension);
 
     // theme preview (closed)
     const lightClosedFilename =
@@ -201,6 +193,13 @@ export abstract class BaseGenerator {
 
   public getLineEnd(list: string[], index: number): string {
     return index === list.length - 1 ? '|\n' : '';
+  }
+
+  protected getFormat(extension: types.DefaultExtension): string {
+    if (typeof extension.format === 'string') {
+      return extension.format;
+    }
+    return types.FileFormat[extension.format ?? types.FileFormat.svg];
   }
 
   private populate(
@@ -243,7 +242,11 @@ export abstract class BaseGenerator {
     return (
       typeof value === 'object' &&
       value !== null &&
-      ('extensions' in value || 'filename' in value || 'languages' in value)
+      ('extensions' in value ||
+        'filename' in value ||
+        'languages' in value ||
+        'filenamesGlob' in value ||
+        'extensionsGlob' in value)
     );
   }
 
@@ -293,70 +296,41 @@ export abstract class BaseGenerator {
   }
 
   private getAssociations(
-    extension: types.FileExtension,
+    extensions: types.FileExtension[],
     textStyle: 'regular' | 'bold' | 'italic' = 'regular',
     filename: boolean = false,
+    isFolder: boolean = false,
   ): string {
-    let text = '';
-
-    const prefix = filename ? 'Filenames: ' : 'File Extensions: ';
-
-    extension.extensions ??= [];
-
-    // extensions as filenames
-    extension.extensions.forEach(
-      (ext, index): string =>
-        (text += this.populate(ext, index, extension.extensions, textStyle)),
-    );
-
-    // filenamesGlobs and extensionGlobs
-    const hasGlobDefinitions: boolean =
-      !!extension.filenamesGlob &&
-      !!extension.filenamesGlob.length &&
-      !!extension.extensionsGlob &&
-      !!extension.extensionsGlob.length;
-
-    if (!hasGlobDefinitions) {
-      return text !== '' ? `${prefix}${text}<br>` : text;
-    }
-
-    // In case there are extensions as filenames entries already
-    text = text !== '' ? text.replace(/\s*$/, ', ') : text;
-
-    utils
-      .combine(extension.filenamesGlob!, extension.extensionsGlob!)
-      .forEach(
-        (ext, index, extensions): string =>
-          (text += this.populate(ext, index, extensions, textStyle)),
-      );
-
-    return text !== '' ? `${prefix}${text}<br>` : text;
+    const prefix = filename
+      ? 'Filenames: '
+      : isFolder
+        ? ''
+        : 'File Extensions: ';
+    const associations = extensions.flatMap((extension): string[] => [
+      ...(extension.extensions ?? []),
+      ...utils.combine(
+        extension.filenamesGlob ?? [],
+        extension.extensionsGlob ?? [],
+      ),
+    ]);
+    const text = associations
+      .map((ext, index): string =>
+        this.populate(ext, index, associations, textStyle),
+      )
+      .join('');
+    return text ? `${prefix}${text}<br>` : '';
   }
 
-  private getLanguageIds(extension: types.FileExtension): string {
-    let text = '';
-
-    if (!extension.languages || !extension.languages.length) {
-      return text;
-    }
-
-    extension.languages ??= [];
-
-    extension.languages.forEach((lang): void => {
-      if (Array.isArray(lang.ids)) {
-        lang.ids.forEach(
-          (langId: string, lIndex: number, list: string[]): string =>
-            (text += this.populate(langId, lIndex, list, 'italic')),
-        );
-        return;
-      }
-      // In case there are entries already
-      text = text !== '' ? text.replace(/\s*$/, ', ') : text;
-
-      text += this.populate(lang.ids, 0, [lang.ids], 'italic');
-    });
-
-    return `Language IDs: ${text}<br>`;
+  private getLanguageIds(extensions: types.FileExtension[]): string {
+    const ids = extensions.flatMap((extension): string[] =>
+      (extension.languages ?? []).flatMap((language): string[] =>
+        Array.isArray(language.ids) ? language.ids : [language.ids],
+      ),
+    );
+    const text = ids
+      .map((id, index): string => this.populate(id, index, ids, 'italic'))
+      .join('');
+    return text ? `Language IDs: ${text}<br>` : '';
   }
 
   private getReplaceText(text: string): string {
@@ -457,5 +431,6 @@ export abstract class BaseGenerator {
 
     return hasChanged;
   }
+
   public abstract createList(): string;
 }
