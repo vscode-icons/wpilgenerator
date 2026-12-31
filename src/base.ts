@@ -16,7 +16,7 @@ export abstract class BaseGenerator {
   constructor(
     private wikiPageFilename: string,
     private repoFilename: string,
-    private pargs: types.IParsedArgs,
+    private pargs: types.ParsedArgs,
     private gitClient: GitClient,
     logger: Logger,
     logGroupId: string,
@@ -31,7 +31,7 @@ export abstract class BaseGenerator {
       'vscode-icons';
   }
 
-  public async generate(): Promise<types.IResult> {
+  public async generate(): Promise<types.Result> {
     const wikiPageContent = await this.getWikiPage();
     const createdList = this.createList();
 
@@ -61,7 +61,7 @@ export abstract class BaseGenerator {
     return text;
   }
 
-  public getName(extension?: types.IDefaultExtension): string {
+  public getName(extension?: types.DefaultExtension): string {
     let text = '| ';
     if (!extension) {
       return text;
@@ -72,7 +72,7 @@ export abstract class BaseGenerator {
     return text;
   }
 
-  public getExtensions(fileExtension?: types.IDefaultExtension): string {
+  public getExtensions(fileExtension?: types.DefaultExtension): string {
     let text = '| ';
 
     if (!fileExtension) {
@@ -95,9 +95,11 @@ export abstract class BaseGenerator {
             index === list.length - 1 ? ' ' : ', '
           }`);
 
+        fileExtension.extensions ??= [];
+
         // extensions
         fileExtension.extensions.forEach((ext: string, index: number): string =>
-          populateFn(ext, index, fileExtension.extensions),
+          populateFn(ext, index, fileExtension.extensions ?? []),
         );
 
         // filenamesGlobs and extensionGlobs
@@ -126,9 +128,10 @@ export abstract class BaseGenerator {
 
       if (fileExtension.languages && fileExtension.languages.length) {
         // In case there are extensions entries already
-        text = fileExtension.extensions.length
-          ? text.replace(/\s*$/, ', ')
-          : text;
+        text =
+          (fileExtension.extensions?.length ?? 0) > 0
+            ? text.replace(/\s*$/, ', ')
+            : text;
         text += this.getLanguageIds(fileExtension);
       }
     }
@@ -139,7 +142,7 @@ export abstract class BaseGenerator {
   }
 
   public getDarkThemeImages(
-    extension?: types.IDefaultExtension,
+    extension?: types.DefaultExtension,
     extensionPrefix?: string,
     isFolder = false,
   ): string {
@@ -178,7 +181,7 @@ export abstract class BaseGenerator {
   }
 
   public getLightThemeImages(
-    extension?: types.IDefaultExtension,
+    extension?: types.DefaultExtension,
     extensionPrefix?: string,
     isFolder = false,
     hasLightImage = false,
@@ -247,7 +250,7 @@ export abstract class BaseGenerator {
     return `${constants.previewDirectoryName}/${theme}/${filename}`;
   }
 
-  private isFileExtension(value: unknown): value is types.IFileExtension {
+  private isFileExtension(value: unknown): value is types.FileExtension {
     return typeof value === 'object' && value !== null && 'extensions' in value;
   }
 
@@ -296,15 +299,17 @@ export abstract class BaseGenerator {
     }
   }
 
-  private getFilenames(extension: types.IFileExtension): string {
+  private getFilenames(extension: types.FileExtension): string {
     let text = '';
 
     const populateFn = (ext: string, index: number, list: string[]): string =>
       (text += `**${ext}**${index === list.length - 1 ? ' ' : ', '}`);
 
+    extension.extensions ??= [];
+
     // extensions as filenames
     extension.extensions.forEach((ext, index): string =>
-      populateFn(ext, index, extension.extensions),
+      populateFn(ext, index, extension.extensions ?? []),
     );
 
     // filenamesGlobs and extensionGlobs
@@ -330,13 +335,13 @@ export abstract class BaseGenerator {
     return text;
   }
 
-  private getLanguageIds(extension: types.IFileExtension): string {
+  private getLanguageIds(extension: types.FileExtension): string {
     let text = '';
 
     const populateFn = (
       langIds: string,
       index: number,
-      list: string[] | types.ILanguage[],
+      list: string[] | types.Language[],
     ): string =>
       (text += `\`${langIds}\`${index === list.length - 1 ? ' ' : ', '}`);
 
@@ -394,7 +399,7 @@ export abstract class BaseGenerator {
 
     const uri = `${this.wikiUrl}/${this.wikiPageFilename}`;
 
-    const spinner: types.ISpinner = this.logger.spinnerLogStart(
+    const spinner: types.Spinner = this.logger.spinnerLogStart(
       `Requesting wiki page from: ${uri}`,
       this.logGroupId,
     );

@@ -1,7 +1,7 @@
 import type {
-  IFileCollection,
-  IFolderCollection,
-  IResult,
+  FileCollection,
+  FolderCollection,
+  Result,
 } from './types/index.ts';
 
 import { FilesListGenerator } from './filesListGenerator.ts';
@@ -48,11 +48,11 @@ export async function main(): Promise<void> {
     const filesPath = filesPaths[0];
     const foldersPath = foldersPaths[0];
 
-    const files: IFileCollection = (
-      (await import(filesPath)) as Record<string, IFileCollection>
+    const files: FileCollection = (
+      (await import(filesPath)) as Record<string, FileCollection>
     ).extensions;
-    const folders: IFolderCollection = (
-      (await import(foldersPath)) as Record<string, IFolderCollection>
+    const folders: FolderCollection = (
+      (await import(foldersPath)) as Record<string, FolderCollection>
     ).extensions;
 
     // clone or open repo
@@ -68,7 +68,7 @@ export async function main(): Promise<void> {
       gitClient,
     ).generate();
 
-    let results: IResult[] = [];
+    let results: Result[] = [];
     switch (pargs.command) {
       case 'all': {
         results = await Promise.all([
@@ -80,7 +80,7 @@ export async function main(): Promise<void> {
             logger,
           ).generate(),
         ]);
-        results = results.filter((res: IResult): boolean => !!res);
+        results = results.filter((res: Result): boolean => !!res);
         break;
       }
       case 'files': {
@@ -116,7 +116,7 @@ export async function main(): Promise<void> {
 
     if (results.length > 0) {
       const pageCommits = await Promise.all(
-        results.map((result: IResult): Promise<boolean> =>
+        results.map((result: Result): Promise<boolean> =>
           gitClient.tryCommitToWikiRepo(result.filename, result.content),
         ),
       );

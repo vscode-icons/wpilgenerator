@@ -1,4 +1,4 @@
-export interface IResult {
+export interface Result {
   filename: string;
   content: string;
 }

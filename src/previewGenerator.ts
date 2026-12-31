@@ -2,10 +2,10 @@ import type { Dirent } from 'node:fs';
 
 import type { GitClient } from './git-client.ts';
 import type {
-  IDefaultExtension,
-  IFileCollection,
-  IFolderCollection,
-  IParsedArgs,
+  DefaultExtension,
+  FileCollection,
+  FolderCollection,
+  ParsedArgs,
 } from './types/index.ts';
 
 import fs from 'node:fs/promises';
@@ -18,9 +18,9 @@ export class PreviewGenerator {
   private readonly previews = new Map<string, string>();
 
   constructor(
-    private files: IFileCollection,
-    private folders: IFolderCollection,
-    private pargs: IParsedArgs,
+    private files: FileCollection,
+    private folders: FolderCollection,
+    private pargs: ParsedArgs,
     private gitClient: GitClient,
   ) {}
 
@@ -184,7 +184,7 @@ export class PreviewGenerator {
   }
 
   private addFilePreviews(
-    extension: IDefaultExtension | undefined,
+    extension: DefaultExtension | undefined,
     darkPrefix: string,
     lightPrefix: string,
     lightVariant: boolean,
@@ -207,7 +207,7 @@ export class PreviewGenerator {
   }
 
   private addFolderPreviews(
-    extension: IDefaultExtension | undefined,
+    extension: DefaultExtension | undefined,
     darkPrefix: string,
     lightPrefix: string,
     lightVariant: boolean,
@@ -231,7 +231,7 @@ export class PreviewGenerator {
     }
   }
 
-  private getFormat(extension: IDefaultExtension): string {
+  private getFormat(extension: DefaultExtension): string {
     if (typeof extension.format === 'string') {
       return extension.format;
     }

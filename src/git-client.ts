@@ -1,5 +1,5 @@
 import type { Logger } from './logger.ts';
-import type { IParsedArgs } from './types/index.ts';
+import type { ParsedArgs } from './types/index.ts';
 
 import { pathUnixJoin } from './utils.ts';
 
@@ -13,9 +13,9 @@ export abstract class GitClient {
   protected readonly wikiRepoUrl: string;
   protected readonly logGroupId: string;
   protected logger: Logger;
-  protected pargs: IParsedArgs;
+  protected pargs: ParsedArgs;
 
-  constructor(pargs: IParsedArgs, logger: Logger, rootDir: string) {
+  constructor(pargs: ParsedArgs, logger: Logger, rootDir: string) {
     this.logger = logger;
     this.pargs = pargs;
     this.codeRepoUrl = `https://github.com/${this.pargs.account}/vscode-icons`;

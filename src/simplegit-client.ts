@@ -8,7 +8,7 @@ import type {
 } from 'simple-git';
 
 import type { Logger } from './logger.ts';
-import type { IParsedArgs, ISpinner } from './types/index.ts';
+import type { ParsedArgs, Spinner } from './types/index.ts';
 
 import fs from 'node:fs/promises';
 import { clearInterval } from 'node:timers';
@@ -28,7 +28,7 @@ export class SimpleGitClient extends GitClient {
   private mutex: Mutex;
   private wikiRepo: SimpleGit | undefined;
 
-  constructor(pargs: IParsedArgs, logger: Logger, rootDir: string) {
+  constructor(pargs: ParsedArgs, logger: Logger, rootDir: string) {
     super(pargs, logger, rootDir);
     this.mutex = new Mutex();
   }
@@ -65,7 +65,7 @@ export class SimpleGitClient extends GitClient {
       return false;
     }
 
-    const spinner: ISpinner = this.logger.spinnerLogStart(
+    const spinner: Spinner = this.logger.spinnerLogStart(
       'Creating preview commit',
       this.logGroupId,
     );
@@ -174,7 +174,7 @@ export class SimpleGitClient extends GitClient {
       `${this.dirname}`,
       '',
     )}'`;
-    const spinner: ISpinner = this.logger.spinnerLogStart(
+    const spinner: Spinner = this.logger.spinnerLogStart(
       message,
       this.logGroupId,
     );
@@ -197,7 +197,7 @@ export class SimpleGitClient extends GitClient {
   }
 
   private async commit(repo: SimpleGit, filename: string): Promise<boolean> {
-    const spinner: ISpinner = this.logger.spinnerLogStart(
+    const spinner: Spinner = this.logger.spinnerLogStart(
       `Creating commit`,
       this.logGroupId,
     );
@@ -260,7 +260,7 @@ export class SimpleGitClient extends GitClient {
     numOfCommits: number,
   ): Promise<number> {
     const suffix = numOfCommits > 1 ? 's' : '';
-    const spinner: ISpinner = this.logger.spinnerLogStart(
+    const spinner: Spinner = this.logger.spinnerLogStart(
       `Pushing ${numOfCommits} commit${suffix} to: ${remote.name}`,
       this.logGroupId,
     );

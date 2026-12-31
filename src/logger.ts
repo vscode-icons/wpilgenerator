@@ -1,4 +1,4 @@
-import type { ISpinner } from './types/index.ts';
+import type { Spinner } from './types/index.ts';
 
 import { clearLine, cursorTo, moveCursor } from 'node:readline';
 import { styleText } from 'node:util';
@@ -50,14 +50,14 @@ export class Logger {
     moveCursor(process.stdout, 0, line);
   }
 
-  public spinnerLogStart(message: string, groupId?: string): ISpinner {
+  public spinnerLogStart(message: string, groupId?: string): Spinner {
     const line = this.countLines;
     this.log(message, groupId);
     return { timer: this.spin(message, groupId, line), line };
   }
 
   public spinnerLogStop(
-    spinner: ISpinner,
+    spinner: Spinner,
     message?: string,
     groupId?: string,
   ): void {

@@ -1,7 +1,7 @@
 import type { Arguments, Options } from 'yargs';
 
 import type { Logger } from './logger.ts';
-import type { IParsedArgs } from './types/index.ts';
+import type { ParsedArgs } from './types/index.ts';
 
 import yargs from 'yargs';
 
@@ -55,7 +55,7 @@ export class YargsParser {
       .strict();
   }
 
-  public async parse(): Promise<IParsedArgs> {
+  public async parse(): Promise<ParsedArgs> {
     const pargs = await this.yargs.parse();
     return {
       command: pargs._[0] as string,

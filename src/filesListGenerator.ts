@@ -1,9 +1,9 @@
 import type { GitClient } from './git-client.ts';
 import type { Logger } from './logger.ts';
 import type {
-  IFileCollection,
-  IFileExtension,
-  IParsedArgs,
+  FileCollection,
+  FileExtension,
+  ParsedArgs,
 } from './types/index.ts';
 
 import { BaseGenerator } from './base.ts';
@@ -11,8 +11,8 @@ import * as constants from './contants.ts';
 
 export class FilesListGenerator extends BaseGenerator {
   constructor(
-    private files: IFileCollection,
-    pargs: IParsedArgs,
+    private files: FileCollection,
+    pargs: ParsedArgs,
     gitClient: GitClient,
     logger: Logger,
   ) {
@@ -66,7 +66,7 @@ export class FilesListGenerator extends BaseGenerator {
     }
 
     // Supported Files
-    this.files.supported.forEach((file: IFileExtension): void => {
+    this.files.supported.forEach((file: FileExtension): void => {
       mdText += this.getName(file);
       mdText += this.getExtensions(file);
       mdText += this.getDarkThemeImages(file, constants.filePrefix);

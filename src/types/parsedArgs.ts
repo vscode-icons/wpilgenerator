@@ -1,4 +1,4 @@
-export interface IParsedArgs {
+export interface ParsedArgs {
   command: string;
   account: string;
   output: string;

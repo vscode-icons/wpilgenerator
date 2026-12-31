@@ -1,9 +1,9 @@
 import type { GitClient } from './git-client.ts';
 import type { Logger } from './logger.ts';
 import type {
-  IFolderCollection,
-  IFolderExtension,
-  IParsedArgs,
+  FolderCollection,
+  FolderExtension,
+  ParsedArgs,
 } from './types/index.ts';
 
 import { BaseGenerator } from './base.ts';
@@ -11,8 +11,8 @@ import * as constants from './contants.ts';
 
 export class FoldersListGenerator extends BaseGenerator {
   constructor(
-    private folders: IFolderCollection,
-    pargs: IParsedArgs,
+    private folders: FolderCollection,
+    pargs: ParsedArgs,
     gitClient: GitClient,
     logger: Logger,
   ) {
@@ -108,7 +108,7 @@ export class FoldersListGenerator extends BaseGenerator {
     }
 
     // Supported Folders
-    this.folders.supported.forEach((folder: IFolderExtension): void => {
+    this.folders.supported.forEach((folder: FolderExtension): void => {
       mdText += this.getName(folder);
       mdText += this.getExtensions(folder);
       mdText += this.getDarkThemeImages(
