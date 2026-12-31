@@ -84,52 +84,16 @@ export abstract class BaseGenerator {
     if (this.isFileExtension(fileExtension)) {
       if (fileExtension.filename) {
         // filenames
-        text += this.getFilenames(fileExtension);
+        text += this.getAssociations(fileExtension, 'bold');
       } else {
-        const populateFn = (
-          ext: string,
-          index: number,
-          list: string[],
-        ): string =>
-          (text += `${this.normalize(ext)}${
-            index === list.length - 1 ? ' ' : ', '
-          }`);
-
-        fileExtension.extensions ??= [];
-
         // extensions
-        fileExtension.extensions.forEach((ext: string, index: number): string =>
-          populateFn(ext, index, fileExtension.extensions ?? []),
-        );
-
-        // filenamesGlobs and extensionGlobs
-        const hasGlobDefinitions: boolean =
-          !!fileExtension.filenamesGlob &&
-          !!fileExtension.filenamesGlob.length &&
-          !!fileExtension.extensionsGlob &&
-          !!fileExtension.extensionsGlob.length;
-
-        if (hasGlobDefinitions) {
-          // In case there are extensions already
-          text = /^\|\s(?:<sub>)?/.test(text)
-            ? text
-            : text.replace(/\s*$/, ', ');
-
-          utils
-            .combine(
-              fileExtension.filenamesGlob!,
-              fileExtension.extensionsGlob!,
-            )
-            .forEach((ext, index, extensions): string =>
-              populateFn(ext, index, extensions),
-            );
-        }
+        text += this.getAssociations(fileExtension);
       }
 
-      if (fileExtension.languages && fileExtension.languages.length) {
-        // In case there are extensions entries already
+      if (fileExtension.languages?.length ?? 0 > 0) {
+        // In case there are extensions entries or filenames already
         text =
-          (fileExtension.extensions?.length ?? 0) > 0
+          text !== '| ' && text !== '| <sub>'
             ? text.replace(/\s*$/, ', ')
             : text;
         text += this.getLanguageIds(fileExtension);
@@ -235,6 +199,27 @@ export abstract class BaseGenerator {
     return index === list.length - 1 ? '|\n' : '';
   }
 
+  private populate(
+    ext: string,
+    index: number,
+    list: string[] = [],
+    type: 'regular' | 'bold' | 'italic' = 'regular',
+  ): string {
+    let name = '';
+    switch (type) {
+      case 'regular':
+        name = this.normalize(ext);
+        break;
+      case 'bold':
+        name = `**${this.normalize(ext)}**`;
+        break;
+      case 'italic':
+        name = `\`${this.normalize(ext)}\``;
+        break;
+    }
+    return `${name}${index === list.length - 1 ? ' ' : ', '}`;
+  }
+
   private getPreviewUrl(
     filename: string,
     theme: typeof constants.darkTheme | typeof constants.lightTheme,
@@ -251,7 +236,11 @@ export abstract class BaseGenerator {
   }
 
   private isFileExtension(value: unknown): value is types.FileExtension {
-    return typeof value === 'object' && value !== null && 'extensions' in value;
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      ('extensions' in value || 'filename' in value || 'languages' in value)
+    );
   }
 
   private normalize(text: string): string {
@@ -299,17 +288,18 @@ export abstract class BaseGenerator {
     }
   }
 
-  private getFilenames(extension: types.FileExtension): string {
+  private getAssociations(
+    extension: types.FileExtension,
+    type: 'regular' | 'bold' | 'italic' = 'regular',
+  ): string {
     let text = '';
-
-    const populateFn = (ext: string, index: number, list: string[]): string =>
-      (text += `**${ext}**${index === list.length - 1 ? ' ' : ', '}`);
 
     extension.extensions ??= [];
 
     // extensions as filenames
-    extension.extensions.forEach((ext, index): string =>
-      populateFn(ext, index, extension.extensions ?? []),
+    extension.extensions.forEach(
+      (ext, index): string =>
+        (text += this.populate(ext, index, extension.extensions, type)),
     );
 
     // filenamesGlobs and extensionGlobs
@@ -328,8 +318,9 @@ export abstract class BaseGenerator {
 
     utils
       .combine(extension.filenamesGlob!, extension.extensionsGlob!)
-      .forEach((ext, index, extensions): string =>
-        populateFn(ext, index, extensions),
+      .forEach(
+        (ext, index, extensions): string =>
+          (text += this.populate(ext, index, extensions, type)),
       );
 
     return text;
@@ -338,26 +329,24 @@ export abstract class BaseGenerator {
   private getLanguageIds(extension: types.FileExtension): string {
     let text = '';
 
-    const populateFn = (
-      langIds: string,
-      index: number,
-      list: string[] | types.Language[],
-    ): string =>
-      (text += `\`${langIds}\`${index === list.length - 1 ? ' ' : ', '}`);
-
     if (!extension.languages || !extension.languages.length) {
       return text;
     }
 
-    extension.languages.forEach((lang, index): void => {
+    extension.languages ??= [];
+
+    extension.languages.forEach((lang): void => {
       if (Array.isArray(lang.ids)) {
         lang.ids.forEach(
           (langId: string, lIndex: number, list: string[]): string =>
-            populateFn(langId, lIndex, list),
+            (text += this.populate(langId, lIndex, list, 'italic')),
         );
         return;
       }
-      populateFn(lang.ids, index, extension.languages!);
+      // In case there are entries already
+      text = text !== '' ? text.replace(/\s*$/, ', ') : text;
+
+      text += this.populate(lang.ids, 0, [lang.ids], 'italic');
     });
 
     return text;
